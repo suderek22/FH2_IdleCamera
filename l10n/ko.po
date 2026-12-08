@@ -1,0 +1,32 @@
+msgid ""
+msgstr ""
+"Language: ko\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "mod.description"
+msgid "Idle freeroam cinematics with a configurable delay, HUD hiding and original garage shots."
+msgstr "자유 주행 중 조작이 없으면 연출 카메라를 시작합니다. 대기 시간 설정, HUD 숨기기 및 원래 차고 장면을 지원합니다."
+
+msgctxt "row.Enabled.label"
+msgid "Enable idle camera"
+msgstr "대기 카메라 사용"
+
+msgctxt "row.Enabled.description"
+msgid "Play the garage cinematic when idle. Turning this off cancels it. Resets each launch."
+msgstr "조작이 없으면 차고 장면을 재생합니다. 끄면 종료됩니다. 실행할 때마다 설정이 초기화됩니다."
+
+msgctxt "row.DelaySeconds.label"
+msgid "Idle delay (seconds)"
+msgstr "대기 시간 (초)"
+
+msgctxt "row.DelaySeconds.description"
+msgid "10-60 seconds in steps of 5; default 20. Saved in IdleCamera.ini. Changing this restarts the timer."
+msgstr "10~60초를 5초 단위로 설정합니다. 기본값은 20초이며 IdleCamera.ini에 저장됩니다. 변경하면 타이머가 다시 시작됩니다."
+
+msgctxt "row.HideHud.label"
+msgid "Hide game HUD"
+msgstr "게임 HUD 숨기기"
+
+msgctxt "row.HideHud.description"
+msgid "Hide the game HUD during the cinematic, but not player labels or other mods' overlays. Resets each launch."
+msgstr "연출 중 게임 HUD를 숨기지만 플레이어 이름이나 다른 모드의 표시는 숨기지 않습니다. 실행할 때마다 설정이 초기화됩니다."

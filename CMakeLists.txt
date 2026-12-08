@@ -1,0 +1,96 @@
+cmake_minimum_required(VERSION 3.20)
+project(IdleCamera VERSION 0.5.1 LANGUAGES C CXX)
+
+include(CTest)
+option(IDLECAMERA_BUILD_MOD "Build the Windows mod DLL" ON)
+
+if(BUILD_TESTING)
+    add_executable(release_integration_tests tests/release_integration_tests.cpp)
+    target_compile_features(release_integration_tests PRIVATE cxx_std_17)
+    target_compile_definitions(release_integration_tests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_include_directories(release_integration_tests PRIVATE "${FH2MOD_INCLUDE_DIR}")
+    add_executable(idle_detector_tests tests/idle_detector_tests.cpp)
+    target_compile_features(idle_detector_tests PRIVATE cxx_std_17)
+    target_include_directories(idle_detector_tests PRIVATE src)
+    add_test(NAME idle_detector COMMAND idle_detector_tests)
+    add_executable(orbit_session_tests tests/orbit_session_tests.cpp)
+    target_compile_features(orbit_session_tests PRIVATE cxx_std_17)
+    target_include_directories(orbit_session_tests PRIVATE src)
+    add_test(NAME orbit_session COMMAND orbit_session_tests)
+endif()
+
+if(IDLECAMERA_BUILD_MOD)
+    if(NOT WIN32 OR NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+        message(FATAL_ERROR "The mod requires 64-bit Windows and MSVC (SEH memory guards).")
+    endif()
+    set(FH2MOD_INCLUDE_DIR "" CACHE PATH "Directory containing the FH2 Mod Platform fh2mod.h")
+    if(NOT EXISTS "${FH2MOD_INCLUDE_DIR}/fh2mod.h")
+        message(FATAL_ERROR "Set FH2MOD_INCLUDE_DIR to the platform SDK include directory.")
+    endif()
+    enable_language(RC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    include(FetchContent)
+    set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+    set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(INSTALL_PROJECT OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(miniz
+        GIT_REPOSITORY https://github.com/richgel999/miniz.git
+        GIT_TAG d10b03cc73475af673df40f06e5cefd1d5f940d9)
+    FetchContent_Declare(pugixml
+        GIT_REPOSITORY https://github.com/zeux/pugixml.git
+        GIT_TAG db78afc2b7d8f043b4bc6b185635d949ea2ed2a8)
+    FetchContent_MakeAvailable(miniz pugixml)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    get_filename_component(platform_root "${FH2MOD_INCLUDE_DIR}" DIRECTORY)
+    set(l10n_tools "${platform_root}/tools/l10n")
+    if(NOT EXISTS "${l10n_tools}/po2inc.py")
+        message(FATAL_ERROR "The platform SDK must include tools/l10n/po2inc.py.")
+    endif()
+    file(GLOB translations CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/l10n/*.po")
+    set(l10n_include "${CMAKE_CURRENT_BINARY_DIR}/generated/IdleCamera_l10n.inc")
+    add_custom_command(OUTPUT "${l10n_include}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/generated"
+        COMMAND "${Python3_EXECUTABLE}" "${l10n_tools}/po2inc.py"
+            "${l10n_include}" idlecamera_translations ${translations}
+        DEPENDS ${translations} "${l10n_tools}/po2inc.py" "${l10n_tools}/pofile.py"
+        VERBATIM)
+    add_library(IdleCamera SHARED src/IdleCamera.cpp src/NativeCamera.cpp src/NativeGarage.cpp
+        src/NativeHud.cpp src/GarageAssets.cpp src/licenses.rc "${l10n_include}")
+    target_compile_features(IdleCamera PRIVATE cxx_std_17)
+    target_compile_definitions(IdleCamera PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_include_directories(IdleCamera PRIVATE "${FH2MOD_INCLUDE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/generated")
+    if(BUILD_TESTING)
+        add_executable(garage_assets_tests tests/garage_assets_tests.cpp src/GarageAssets.cpp)
+        target_compile_features(garage_assets_tests PRIVATE cxx_std_17)
+        target_compile_definitions(garage_assets_tests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+        target_include_directories(garage_assets_tests PRIVATE src)
+        target_link_libraries(garage_assets_tests PRIVATE miniz pugixml::static)
+        add_test(NAME garage_assets COMMAND garage_assets_tests)
+        add_executable(native_hud_tests tests/native_hud_tests.cpp src/NativeHud.cpp)
+        target_compile_features(native_hud_tests PRIVATE cxx_std_17)
+        target_compile_definitions(native_hud_tests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+        target_include_directories(native_hud_tests PRIVATE src "${FH2MOD_INCLUDE_DIR}")
+        add_test(NAME native_hud COMMAND native_hud_tests)
+        add_test(NAME localization_sources COMMAND "${Python3_EXECUTABLE}" "${l10n_tools}/extract.py"
+            --check --domain IdleCamera --root "${CMAKE_CURRENT_SOURCE_DIR}"
+            -o "${CMAKE_CURRENT_SOURCE_DIR}/l10n/IdleCamera.pot" "${CMAKE_CURRENT_SOURCE_DIR}/src")
+        add_test(NAME localization_catalogs COMMAND "${Python3_EXECUTABLE}" "${l10n_tools}/po2inc.py"
+            --check "${l10n_include}" idlecamera_translations ${translations})
+    endif()
+    target_link_libraries(IdleCamera PRIVATE miniz pugixml::static xinput user32)
+    set_target_properties(IdleCamera PROPERTIES PREFIX "")
+    foreach(config Debug Release RelWithDebInfo MinSizeRel)
+        string(TOUPPER "${config}" upper_config)
+        set_target_properties(IdleCamera PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY_${upper_config} "${CMAKE_CURRENT_SOURCE_DIR}/dist")
+    endforeach()
+endif()
+
+if(MSVC)
+    foreach(target IdleCamera idle_detector_tests orbit_session_tests native_hud_tests garage_assets_tests release_integration_tests)
+        if(TARGET ${target})
+            target_compile_options(${target} PRIVATE /W4 /WX /permissive-)
+        endif()
+    endforeach()
+endif()

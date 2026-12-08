@@ -1,0 +1,32 @@
+msgid ""
+msgstr ""
+"Language: pt-BR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "mod.description"
+msgid "Idle freeroam cinematics with a configurable delay, HUD hiding and original garage shots."
+msgstr "Câmeras cinematográficas durante a inatividade no modo livre, com espera configurável, HUD oculto e cenas originais da garagem."
+
+msgctxt "row.Enabled.label"
+msgid "Enable idle camera"
+msgstr "Ativar câmera de inatividade"
+
+msgctxt "row.Enabled.description"
+msgid "Play the garage cinematic when idle. Turning this off cancels it. Resets each launch."
+msgstr "Reproduz a sequência da garagem durante a inatividade. Desativar interrompe a sequência. A opção é redefinida a cada inicialização."
+
+msgctxt "row.DelaySeconds.label"
+msgid "Idle delay (seconds)"
+msgstr "Tempo de inatividade (s)"
+
+msgctxt "row.DelaySeconds.description"
+msgid "10-60 seconds in steps of 5; default 20. Saved in IdleCamera.ini. Changing this restarts the timer."
+msgstr "10-60 segundos em intervalos de 5; padrão 20. Salvo em IdleCamera.ini. Alterar este valor reinicia o temporizador."
+
+msgctxt "row.HideHud.label"
+msgid "Hide game HUD"
+msgstr "Ocultar HUD do jogo"
+
+msgctxt "row.HideHud.description"
+msgid "Hide the game HUD during the cinematic, but not player labels or other mods' overlays. Resets each launch."
+msgstr "Oculta o HUD durante a sequência, mas não os nomes de jogadores nem as interfaces de outros mods. A opção é redefinida a cada inicialização."

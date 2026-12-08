@@ -1,0 +1,32 @@
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "mod.description"
+msgid "Idle freeroam cinematics with a configurable delay, HUD hiding and original garage shots."
+msgstr "Filmes kameranézet tétlenség közben, szabad vezetésnél, állítható várakozással, HUD-elrejtéssel és eredeti garázsjelenetekkel."
+
+msgctxt "row.Enabled.label"
+msgid "Enable idle camera"
+msgstr "Tétlenségi kamera bekapcsolása"
+
+msgctxt "row.Enabled.description"
+msgid "Play the garage cinematic when idle. Turning this off cancels it. Resets each launch."
+msgstr "Tétlenségkor lejátssza a garázsjelenetet. Kikapcsolása leállítja azt. Minden indításkor visszaáll."
+
+msgctxt "row.DelaySeconds.label"
+msgid "Idle delay (seconds)"
+msgstr "Tétlenségi idő (mp)"
+
+msgctxt "row.DelaySeconds.description"
+msgid "10-60 seconds in steps of 5; default 20. Saved in IdleCamera.ini. Changing this restarts the timer."
+msgstr "10-60 másodperc 5-ös lépésekben; alapérték 20. Mentés az IdleCamera.ini fájlba. Módosítása újraindítja a számlálót."
+
+msgctxt "row.HideHud.label"
+msgid "Hide game HUD"
+msgstr "Játék HUD elrejtése"
+
+msgctxt "row.HideHud.description"
+msgid "Hide the game HUD during the cinematic, but not player labels or other mods' overlays. Resets each launch."
+msgstr "A HUD elrejtése a filmes nézet alatt, de nem a játékosneveké vagy más modok kijelzőié. Minden indításkor visszaáll."
