@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(IdleCamera VERSION 0.5.1 LANGUAGES C CXX)
+project(IdleCamera VERSION 0.5.3 LANGUAGES C CXX)
 
 include(CTest)
 option(IDLECAMERA_BUILD_MOD "Build the Windows mod DLL" ON)
@@ -56,7 +56,7 @@ if(IDLECAMERA_BUILD_MOD)
         DEPENDS ${translations} "${l10n_tools}/po2inc.py" "${l10n_tools}/pofile.py"
         VERBATIM)
     add_library(IdleCamera SHARED src/IdleCamera.cpp src/NativeCamera.cpp src/NativeGarage.cpp
-        src/NativeHud.cpp src/GarageAssets.cpp src/licenses.rc "${l10n_include}")
+        src/NativeHud.cpp src/GarageAssets.cpp src/licenses.rc src/version.rc "${l10n_include}")
     target_compile_features(IdleCamera PRIVATE cxx_std_17)
     target_compile_definitions(IdleCamera PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
     target_include_directories(IdleCamera PRIVATE "${FH2MOD_INCLUDE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/generated")

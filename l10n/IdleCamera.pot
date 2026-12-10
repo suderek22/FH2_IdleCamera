@@ -12,37 +12,37 @@ msgctxt "mod.description"
 msgid "Idle freeroam cinematics with a configurable delay, HUD hiding and original garage shots."
 msgstr ""
 
-#: src/IdleCamera.cpp:681
+#: src/IdleCamera.cpp:686
 #, max-length:30
 msgctxt "row.Enabled.label"
 msgid "Enable idle camera"
 msgstr ""
 
-#: src/IdleCamera.cpp:682
+#: src/IdleCamera.cpp:687
 #, max-length:450
 msgctxt "row.Enabled.description"
 msgid "Play the garage cinematic when idle. Turning this off cancels it. Resets each launch."
 msgstr ""
 
-#: src/IdleCamera.cpp:692
+#: src/IdleCamera.cpp:697
 #, max-length:30
 msgctxt "row.HideHud.label"
 msgid "Hide game HUD"
 msgstr ""
 
-#: src/IdleCamera.cpp:693
+#: src/IdleCamera.cpp:698
 #, max-length:450
 msgctxt "row.HideHud.description"
 msgid "Hide the game HUD during the cinematic, but not player labels or other mods' overlays. Resets each launch."
 msgstr ""
 
-#: src/IdleCamera.cpp:703
+#: src/IdleCamera.cpp:708
 #, max-length:30
 msgctxt "row.DelaySeconds.label"
 msgid "Idle delay (seconds)"
 msgstr ""
 
-#: src/IdleCamera.cpp:704
+#: src/IdleCamera.cpp:709
 #, max-length:450
 msgctxt "row.DelaySeconds.description"
 msgid "10-60 seconds in steps of 5; default 20. Saved in IdleCamera.ini. Changing this restarts the timer."

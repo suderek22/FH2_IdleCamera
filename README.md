@@ -1,72 +1,76 @@
-# IdleCamera 0.5.1 - tester release
+# IdleCamera
 
-The original garage cinematic plays around your parked car in offline freeroam.
-It loops until input, movement, a transition or another camera takes over.
-The previously tested 0.4.4 restored all driving views and hid the HUD.
-Version 0.5.1 refreshes the scene at each settled idle period to avoid stale
-positions after driving or changing cars; the user confirmed the fix in-game.
+A Forza Horizon 2 mod for the FH2 Mod Platform. When your car sits idle in
+freeroam, the original garage cinematic camera plays around it, like the idle
+cameras in other open-world racing and driving games. Any input, movement, a
+transition or another camera ends it and restores your driving camera.
+
+## Features
+
+- Starts after the car has been idle for a configurable time (default 20 s).
+- Works from every driving camera view.
+- Hides the game HUD while the cinematic plays and restores it afterwards.
+- Follows the car after driving to another place or changing cars.
+- Translations and third-party notices are embedded in the single DLL.
+
+## Requirements
+
+FH2 Mod Platform 2.9.1 or newer and the supported FH2 1.0.0.64 build.
 
 ## Installation
 
-With the game closed, copy only `dist\IdleCamera.dll` to the launcher's
-`fh2-mods` folder. FH2 Mod Platform 2.9.1 or newer and the supported FH2
-1.0.0.64 build are required. No ZIP, separate translations, license file or
-`IdleCameraData` folder is needed. Translations and third-party notices are
-embedded in the DLL.
+With the game closed, copy `IdleCamera.dll` to the launcher's `fh2-mods`
+folder and start the game. No other files are needed.
 
 At startup the mod reads the cinematic and freeroam entity files from the
-installed game's archives, validates and transforms them locally, and asks the
-platform to install its media overrides. It never changes stock archives or
-distributes game-derived XML. If existing overrides differ or registration
-fails, the cinematic is unavailable and the reason is logged in
-`fh2-mods\platform.log`. Other mods' entity overrides cannot be merged.
+installed game's archives, transforms them locally and asks the platform to
+install its media overrides. It never changes stock archives or distributes
+game-derived data. Problems are logged in `fh2-mods\platform.log`.
 
 ## Settings
 
-The IdleCamera page has three options:
+1. **Enable idle camera:** ON by default.
+2. **Hide game HUD:** ON by default. Other mods' overlays are not hidden.
+3. **Idle delay (seconds):** 10 to 60 in steps of five, default 20. Saved in
+   `fh2-mods\IdleCamera.ini`.
 
-1. **Enable idle camera:** ON by default. Turning it off cancels playback.
-2. **Hide game HUD:** ON by default. Player labels and other mods' overlays
-   are not hidden.
-3. **Idle delay (seconds):** 10 through 60 in steps of five, default 20.
-   The delay is saved in `fh2-mods\IdleCamera.ini`; changing it resets the
-   countdown. The two toggles reset to ON each launch.
+The two toggles reset to ON on each launch.
 
-## Tester checklist
+## Known incompatibilities
 
-Start offline, park in a clear freeroam area, release the controls and wait
-20 seconds (or your saved delay). Check that the garage sequence loops, the HUD hides and input
-restores the HUD and the selected driving camera. Repeat with HUD hiding off,
-with the mod disabled, after changing cars and driving away, and from each driving view. Also
-drive to another location without changing cars and confirm the shots follow. Test
-pause, transitions and focus loss. Inspect `fh2-mods\platform.log` or use the
-platform's `idlecamera_status` command if playback does not start.
+- [Pantsedit/FH2-DroneMode](https://github.com/Pantsedit/FH2-DroneMode)
+  (installed through Extra Options) patches game functions that IdleCamera
+  must hook, so the platform refuses the hooks and the camera stays disabled.
+  Disable it and restart. Other drone-camera mods are untested, and cinematic
+  or drone-camera mods should not be combined with this one.
+- HUD hiding has no ownership counter; other HUD-hiding mods can conflict.
+- Existing entity overrides from other mods cannot be merged.
 
-HUD hiding prefers the platform hold. If its layer is unavailable, an
-experimental native fallback uses checked UI-thread calls. Its native
-suspension has no ownership counter: concurrent HUD-hiding mods or game
-requests can conflict with restoration. Test without them first. HUD fades are
-not implemented. Do not combine with other cinematic or drone-camera mods.
-Some wheel-only buttons, mouse-wheel input and non-XInput controllers are not
-fully observed; input sampling is approximately 60 Hz. Hot-unloading is not
-supported.
+If the cinematic does not start, check `fh2-mods\platform.log` or run the
+platform's `idlecamera_status` command.
 
 ## Build
 
 Requires Windows x64, Visual Studio C++ build tools, CMake, Python 3 and the
 FH2 Mod Platform SDK with its localization tools. CMake fetches pinned miniz
-and pugixml sources. The runtime and dependencies are statically linked.
+and pugixml sources; everything is statically linked.
 
 ```powershell
-.\build.ps1 -PlatformIncludeDir 'F:\fh2port-windows\FH2-Mod-Platform-TrackLoader-2.9.2\include'
+.\build.ps1 -PlatformIncludeDir '<path to FH2 Mod Platform>\include'
 ```
 
 The script runs the automated tests and builds `dist\IdleCamera.dll`. Add
-`-DeployTo 'F:\fh2azitest'` to deploy to that existing launcher with the game
-closed. It backs up a different DLL and verifies the installed SHA-256 hash.
-It never launches the game or removes existing sidecars.
+`-DeployTo '<launcher folder>'` to install it into a launcher with the game
+closed; it backs up a different DLL and verifies the installed hash.
 
-The platform checks `suderek22/FH2_IdleCamera` for newer GitHub releases; a
-local build does not publish one. For research history and details see
-[SPEC.md](SPEC.md). Dependency licenses are in
-[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) and in the DLL resource.
+Details and research notes are in [SPEC.md](SPEC.md). Dependency licenses are
+in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) and embedded in the DLL.
+
+## License
+
+GPL-3.0, see [LICENSE](LICENSE).
+
+## Credits
+
+- Author: suderek
+- The idea for this mod was given by Don Joewon Song.

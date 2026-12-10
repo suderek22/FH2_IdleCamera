@@ -11,15 +11,24 @@ std::vector<FH2Setting> settings;
 std::vector<std::string> files;
 FH2CommandFn command = nullptr;
 unsigned layerParts = 0;
+bool visibilityRequested = false;
 HANDLE workerFinished = nullptr;
 FH2Mod* FakeMod() { return reinterpret_cast<FH2Mod*>(1); }
 FH2Mod* Register(const FH2ModInfo* info) {
-    return info && std::strcmp(info->version, "0.5.1") == 0 ? FakeMod() : nullptr;
+    return info && std::strcmp(info->version, "0.5.3") == 0 && !info->offline_only ? FakeMod() : nullptr;
 }
 void Log(FH2Mod*, const char* text) {
     if (std::strstr(text, "timed out waiting for game code")) SetEvent(workerFinished);
 }
-int AddSetting(FH2Mod*, const FH2Setting* s) { settings.push_back(*s); return 1; }
+int AddSetting(FH2Mod*, const FH2Setting* s) {
+    if (!visibilityRequested) return 0;
+    settings.push_back(*s);
+    return 1;
+}
+int UiUses(FH2Mod*, std::uint32_t uses) {
+    visibilityRequested = uses == FH2_UI_USES_TIPS;
+    return visibilityRequested ? 1 : 0;
+}
 int AddCommand(FH2Mod*, const char*, const char*, FH2CommandFn fn, void*) { command = fn; return 1; }
 int AddTranslation(FH2Mod*, const char*, const char*, std::size_t) { return 1; }
 int SetFile(FH2Mod*, const char* path, const void* data, std::size_t size) {
@@ -73,12 +82,14 @@ int wmain(int argc, wchar_t** argv) {
     api.enable_hooks = Hooks;
     api.disable_hooks = Hooks;
     api.ui_status = UiStatus;
+    api.ui_uses = UiUses;
     api.add_setting = AddSetting;
     api.add_command = AddCommand;
     api.add_translation = AddTranslation;
     bool ok = init(&api) == 0;
     ok = ok && WaitForSingleObject(workerFinished, 10000) == WAIT_OBJECT_0;
-    ok = ok && files.size() == 3 && settings.size() == 3 && layerParts == FH2_HUD_PART_CHIPS;
+    ok = ok && visibilityRequested && files.size() == 3 && settings.size() == 3 &&
+        layerParts == FH2_HUD_PART_CHIPS;
     if (settings.size() == 3) {
         ok = ok && std::strcmp(settings[0].key, "Enabled") == 0 && settings[0].value == 1;
         ok = ok && std::strcmp(settings[1].key, "HideHud") == 0 && settings[1].value == 1;
