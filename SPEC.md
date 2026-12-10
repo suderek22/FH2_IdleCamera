@@ -7,10 +7,30 @@ defaults to 20. It generates media overrides locally from the installed game.
 Version 0.5.0 was observed using an old location after a car change and driving
 away. Version 0.5.1 refreshes the scene for every settled idle period, even
 when the car pointer is reused; the user confirmed the fix in-game.
+Version 0.5.2 no longer marks the mod offline-only. Online scene availability
+and freeroam eligibility have not been verified.
 Working name: IdleCamera.
+
+Version 0.5.3 fixes a missing HUD-tracking declaration: the tester's second
+log shows all lifecycle hooks enabled and context 2, but the platform disabled
+pop-ups/tips because no mod requested them. `ui_status` cannot report
+`FH2_UI_ON_SCREEN` without that service's page tracking. IdleCamera now
+requests `FH2_UI_USES_TIPS` during initialization; it sends no tips and adds
+no menu rows. This removes reliance on another mod initializing the service.
 
 The versioned prototype and research notes below describe their historical
 states, not the current release's settings or installation procedure.
+
+## Confirmed compatibility findings
+
+The user identified [Pantsedit/FH2-DroneMode](https://github.com/Pantsedit/FH2-DroneMode)
+as conflicting when installed through Extra Options. The supplied tester logs
+reported Drone Mode 1.0.0 and IdleCamera 0.5.1: both pause/event safety hooks
+(`0x8E98E0`, `0x912860`) were refused as externally modified, so IdleCamera
+disabled its lifecycle backend. The menu and generated assets still loaded.
+ANNA's hooks at the same sites were also refused. This records the observed
+failure and the user's isolation result, not a source-level attribution of
+each patch. Other drone-camera implementations remain unverified.
 
 ## Requested experience
 

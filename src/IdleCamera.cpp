@@ -538,7 +538,7 @@ void Status(void*, const char*, const char* args, char* reply, std::size_t size)
     }
     std::lock_guard<std::mutex> lock(statusMutex);
     std::snprintf(reply, size,
-                  "version=0.5.1 mode=exact-garage garage=\"%s\" hook=%s enabled=%d native_ready=%d freeroam=%d context=%d gate=\"%s\" orbit_active=%d orbit_faulted=%d state=\"%s\" elapsed_ms=%llu delay_ms=%llu hud_hold=%d hud_supported=%d hud_failed=%d native_hud_ready=%d native_hud_fallback=%d native_hud_hold=%d native_hud_failed=%d native_error=\"%s\"",
+                  "version=0.5.3 mode=exact-garage garage=\"%s\" hook=%s enabled=%d native_ready=%d freeroam=%d context=%d gate=\"%s\" orbit_active=%d orbit_faulted=%d state=\"%s\" elapsed_ms=%llu delay_ms=%llu hud_hold=%d hud_supported=%d hud_failed=%d native_hud_ready=%d native_hud_fallback=%d native_hud_hold=%d native_hud_failed=%d native_error=\"%s\"",
                   garageStage.load(),
                   hookReady.load() ? "ready" : "unavailable", enabled.load() ? 1 : 0,
                   nativeReady.load() ? 1 : 0, nativeFreeroam.load() ? 1 : 0, eventContext.load(),
@@ -620,10 +620,10 @@ DWORD WINAPI Observe(void*) {
 
 FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* platform) {
     if (!platform || platform->api_version < 10 ||
-        platform->size < offsetof(FH2ModApi, ui_status) + sizeof(platform->ui_status) ||
+        platform->size < offsetof(FH2ModApi, ui_uses) + sizeof(platform->ui_uses) ||
         !platform->register_mod || !platform->log || !platform->wait_for_code ||
         !platform->hook_instruction || !platform->hook_function || !platform->disable_hooks ||
-        !platform->enable_hooks || !platform->ui_status ||
+        !platform->enable_hooks || !platform->ui_status || !platform->ui_uses ||
         !platform->add_setting || !platform->add_command || !platform->get_interface ||
         !platform->azimuth_dir || !*platform->azimuth_dir || !platform->game_dir ||
         !platform->set_file || !platform->clear_file)
@@ -633,14 +633,19 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* platform) {
     FH2ModInfo info{};
     info.size = sizeof info;
     info.name = "IdleCamera";
-    info.version = "0.5.1";
+    info.version = "0.5.3";
     info.github_repo = "suderek22/FH2_IdleCamera";
     info.check_updates = 1;
     info.platform_version = "2.9.0";
     info.description = FH2_TR_DESCRIPTION("Idle freeroam cinematics with a configurable delay, HUD hiding and original garage shots.");
-    info.offline_only = 1;
+    info.offline_only = 0;
     mod = api->register_mod(&info);
     if (!mod) return 1;
+    // ui_status tracks the driving HUD only when the pop-up/tip service is requested.
+    if (!api->ui_uses(mod, FH2_UI_USES_TIPS)) {
+        api->log(mod, "ERROR: could not request HUD visibility tracking; observer not started.");
+        return 1;
+    }
     if (FH2_ADD_TRANSLATIONS(api, mod, idlecamera_translations) !=
         static_cast<int>(sizeof idlecamera_translations / sizeof *idlecamera_translations))
         api->log(mod, "ERROR: some menu translations were not loaded; platform English fallback will be used.");
